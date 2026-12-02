@@ -59,6 +59,16 @@ require_admin_page();
     </section>
     <footer class="admin-footer">Museum Booking & Scheduling System <span>•</span> Staff administration</footer>
   </main>
+  <div class="modal-backdrop" id="delete-modal" hidden>
+    <div class="success-modal delete-modal">
+      <h2>Delete booking?</h2>
+      <p>Permanently delete booking <strong id="delete-reference">this booking</strong>? This cannot be undone.</p>
+      <div class="modal-actions">
+        <button type="button" class="button button-outline button-sm" id="cancel-delete">Cancel</button>
+        <button type="button" class="button button-danger button-sm" id="confirm-delete">Confirm delete</button>
+      </div>
+    </div>
+  </div>
   <script src="../assets/js/admin.js"></script>
 </body>
 </html>

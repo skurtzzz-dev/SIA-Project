@@ -39,6 +39,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     json_response(['success' => true, 'bookings' => $bookings]);
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'DELETE') {
+    if (!verify_csrf_token($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null)) {
+        json_response(['success' => false, 'message' => 'Security token expired. Refresh and try again.'], 419);
+    }
+    $input = json_decode(file_get_contents('php://input'), true);
+    $id = filter_var($input['id'] ?? null, FILTER_VALIDATE_INT);
+    if (!$id) {
+        json_response(['success' => false, 'message' => 'Invalid booking.'], 422);
+    }
+    try {
+        $pdo->beginTransaction();
+        $get = $pdo->prepare('SELECT id, reference_no FROM bookings WHERE id = ? FOR UPDATE');
+        $get->execute([$id]);
+        $booking = $get->fetch();
+        if (!$booking) {
+            $pdo->rollBack();
+            json_response(['success' => false, 'message' => 'Booking not found.'], 404);
+        }
+        $delete = $pdo->prepare('DELETE FROM bookings WHERE id = ?');
+        $delete->execute([$id]);
+        $pdo->commit();
+        json_response(['success' => true, 'message' => 'Booking deleted successfully.']);
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        error_log('Admin booking delete failed: ' . $exception->getMessage());
+        json_response(['success' => false, 'message' => 'Unable to delete booking. Please try again.'], 500);
+    }
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'PATCH' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     json_response(['success' => false, 'message' => 'Method not allowed.'], 405);
 }

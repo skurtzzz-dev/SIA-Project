@@ -50,3 +50,8 @@ CREATE TABLE IF NOT EXISTS booking_status_history (
         REFERENCES admins(id) ON DELETE SET NULL,
     INDEX idx_history_booking (booking_id, created_at)
 ) ENGINE=InnoDB;
+
+-- Default staff sign-in account: username "root", password "1234".
+INSERT INTO admins (username, password_hash)
+VALUES ('root', '$2y$10$NYvY6Zlt5ugtG35YVfkPA.338AE5XsHLhpQyeDiU23zvv9GCid736')
+ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash);

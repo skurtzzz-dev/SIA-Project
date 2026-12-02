@@ -95,7 +95,7 @@
         <td><strong>${number(row.visitor_count)} visitors</strong><small class="table-sub">${number(row.bus_count)} buses</small></td>
         <td><span class="time-primary">${escapeHtml(row.time_label)}</span></td>
         <td><span class="status-pill ${statusClass(row.status)}">${escapeHtml(row.status)}</span></td>
-        <td><select class="status-select" data-booking-id="${Number(row.id)}" aria-label="Update status for ${escapeHtml(row.reference_no)}">${options.map((option) => `<option ${option === row.status ? 'selected' : ''}>${option}</option>`).join('')}</select></td>
+        <td><div class="row-actions"><select class="status-select" data-booking-id="${Number(row.id)}" aria-label="Update status for ${escapeHtml(row.reference_no)}">${options.map((option) => `<option ${option === row.status ? 'selected' : ''}>${option}</option>`).join('')}</select><button type="button" class="button button-danger button-sm delete-booking" data-booking-id="${Number(row.id)}" data-reference="${escapeHtml(row.reference_no)}">Delete</button></div></td>
       </tr>`).join('');
   }
 
@@ -117,6 +117,50 @@
       select.value = previous || 'Pending';
     } finally {
       select.disabled = false;
+    }
+  });
+
+  const deleteModal = $('#delete-modal');
+  let pendingDeleteId = null;
+
+  function closeDeleteModal() {
+    deleteModal.hidden = true;
+    pendingDeleteId = null;
+  }
+
+  $('#bookings-table').addEventListener('click', (event) => {
+    const button = event.target.closest('.delete-booking');
+    if (!button) return;
+    pendingDeleteId = Number(button.dataset.bookingId);
+    $('#delete-reference').textContent = button.dataset.reference || 'this booking';
+    deleteModal.hidden = false;
+  });
+
+  $('#cancel-delete').addEventListener('click', closeDeleteModal);
+  deleteModal.addEventListener('click', (event) => {
+    if (event.target === deleteModal) closeDeleteModal();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !deleteModal.hidden) closeDeleteModal();
+  });
+
+  $('#confirm-delete').addEventListener('click', async () => {
+    if (!pendingDeleteId) return;
+    const button = $('#confirm-delete');
+    button.disabled = true;
+    try {
+      await requestJson('../api/admin-bookings.php', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+        body: JSON.stringify({ id: pendingDeleteId }),
+      });
+      closeDeleteModal();
+      showAlert('Booking deleted.');
+      await Promise.all([loadDashboard(), loadBookings()]);
+    } catch (error) {
+      showAlert(error.message, true);
+    } finally {
+      button.disabled = false;
     }
   });
 
