@@ -1,0 +1,141 @@
+(() => {
+  'use strict';
+  const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+  const $ = (selector) => document.querySelector(selector);
+  const dateNow = new Date();
+  const currentDate = new Date(dateNow.getTime() - dateNow.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  $('#current-date').textContent = dateNow.toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  $('#filter-date').value = '';
+  let searchTimer;
+
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char]));
+  const number = (value) => Number(value || 0).toLocaleString('en-PH');
+  const statusClass = (status) => ({ Pending: 'pending', Confirmed: 'confirmed', Cancelled: 'cancelled', Completed: 'completed' }[status] || 'pending');
+
+  function showAlert(text, isError = false) {
+    const box = $('#admin-alert');
+    box.textContent = text;
+    box.className = `admin-alert visible ${isError ? 'alert-error' : 'alert-success'}`;
+    window.setTimeout(() => box.classList.remove('visible'), 4200);
+  }
+
+  async function requestJson(url, options = {}) {
+    const response = await fetch(url, { ...options, headers: { 'Accept': 'application/json', ...(options.headers || {}) } });
+    const data = await response.json();
+    if (response.status === 401) { window.location.href = 'login.php'; throw new Error('Your session has expired.'); }
+    if (!response.ok || !data.success) throw new Error(data.message || 'Request failed.');
+    return data;
+  }
+
+  async function loadDashboard() {
+    const data = await requestJson('../api/dashboard-stats.php');
+    $('#stat-daily').textContent = number(data.visitors.daily);
+    $('#stat-weekly').textContent = number(data.visitors.weekly);
+    $('#stat-monthly').textContent = number(data.visitors.monthly);
+    $('#stat-pending').textContent = number(data.statuses.Pending);
+    $('#status-confirmed').textContent = number(data.statuses.Confirmed);
+    $('#status-pending').textContent = number(data.statuses.Pending);
+    $('#status-cancelled').textContent = number(data.statuses.Cancelled);
+    $('#status-completed').textContent = number(data.statuses.Completed);
+    const total = Object.values(data.statuses).reduce((sum, value) => sum + Number(value), 0);
+    $('#status-total').textContent = number(total);
+    $('#today-subtitle').textContent = `All groups scheduled for ${data.date_label}.`;
+    renderWeekly(data.weekly || []);
+    renderToday(data.today_schedule || []);
+  }
+
+  function renderWeekly(days) {
+    const max = Math.max(1, ...days.map((day) => Number(day.visitors)));
+    $('#weekly-chart').innerHTML = days.map((day) => {
+      const value = Number(day.visitors);
+      const height = value === 0 ? 4 : Math.max(8, Math.round((value / max) * 100));
+      return `<div class="chart-column"><div class="chart-value">${number(value)}</div><div class="chart-track"><div class="chart-bar" style="height:${height}%"></div></div><span>${escapeHtml(day.label)}</span></div>`;
+    }).join('');
+  }
+
+  function renderToday(rows) {
+    $('#today-count').textContent = `${rows.length} ${rows.length === 1 ? 'booking' : 'bookings'}`;
+    if (!rows.length) {
+      $('#today-table').innerHTML = '<tr><td colspan="5" class="table-empty">There are no group visits scheduled for today.</td></tr>';
+      return;
+    }
+    $('#today-table').innerHTML = rows.map((row) => `<tr>
+      <td><strong class="time-primary">${escapeHtml(row.time_label)}</strong></td>
+      <td><strong>${escapeHtml(row.organization_name)}</strong><small class="table-sub">${escapeHtml(row.organizer_name)} · ${escapeHtml(row.category)}</small></td>
+      <td>${number(row.visitor_count)}</td><td>${number(row.bus_count)}</td>
+      <td><span class="status-pill ${statusClass(row.status)}">${escapeHtml(row.status)}</span></td>
+    </tr>`).join('');
+  }
+
+  async function loadBookings() {
+    const params = new URLSearchParams();
+    const date = $('#filter-date').value;
+    const status = $('#filter-status').value;
+    const q = $('#search-bookings').value.trim();
+    if (date) params.set('date', date);
+    if (status) params.set('status', status);
+    if (q) params.set('q', q);
+    $('#bookings-table').innerHTML = '<tr><td colspan="7" class="table-empty">Loading bookings…</td></tr>';
+    const data = await requestJson(`../api/admin-bookings.php?${params.toString()}`);
+    renderBookings(data.bookings || []);
+  }
+
+  function renderBookings(rows) {
+    $('#booking-results').textContent = `Showing ${rows.length} booking${rows.length === 1 ? '' : 's'}`;
+    if (!rows.length) {
+      $('#bookings-table').innerHTML = '<tr><td colspan="7" class="table-empty">No bookings match your filters.</td></tr>';
+      return;
+    }
+    const options = ['Pending', 'Confirmed', 'Cancelled', 'Completed'];
+    $('#bookings-table').innerHTML = rows.map((row) => `
+      <tr>
+        <td><strong class="reference-text">${escapeHtml(row.reference_no)}</strong><small class="table-sub">Visit: ${escapeHtml(row.visit_date_label)}</small><small class="table-sub">Booked: ${escapeHtml(row.booked_at_label)}</small></td>
+        <td><strong>${escapeHtml(row.organization_name)}</strong><small class="table-sub">${escapeHtml(row.category)}</small></td>
+        <td>${escapeHtml(row.organizer_name)}</td>
+        <td><strong>${number(row.visitor_count)} visitors</strong><small class="table-sub">${number(row.bus_count)} buses</small></td>
+        <td><span class="time-primary">${escapeHtml(row.time_label)}</span></td>
+        <td><span class="status-pill ${statusClass(row.status)}">${escapeHtml(row.status)}</span></td>
+        <td><select class="status-select" data-booking-id="${Number(row.id)}" aria-label="Update status for ${escapeHtml(row.reference_no)}">${options.map((option) => `<option ${option === row.status ? 'selected' : ''}>${option}</option>`).join('')}</select></td>
+      </tr>`).join('');
+  }
+
+  $('#bookings-table').addEventListener('change', async (event) => {
+    const select = event.target.closest('.status-select');
+    if (!select) return;
+    const previous = select.dataset.previous || select.querySelector('option[selected]')?.value || '';
+    select.disabled = true;
+    try {
+      await requestJson('../api/admin-bookings.php', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+        body: JSON.stringify({ id: Number(select.dataset.bookingId), status: select.value }),
+      });
+      showAlert('Booking status updated.');
+      await Promise.all([loadDashboard(), loadBookings()]);
+    } catch (error) {
+      showAlert(error.message, true);
+      select.value = previous || 'Pending';
+    } finally {
+      select.disabled = false;
+    }
+  });
+
+  $('#search-bookings').addEventListener('input', () => {
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(() => loadBookings().catch((error) => showAlert(error.message, true)), 300);
+  });
+  $('#filter-date').addEventListener('change', () => loadBookings().catch((error) => showAlert(error.message, true)));
+  $('#filter-status').addEventListener('change', () => loadBookings().catch((error) => showAlert(error.message, true)));
+  $('#clear-filters').addEventListener('click', () => {
+    $('#filter-date').value = '';
+    $('#filter-status').value = '';
+    $('#search-bookings').value = '';
+    loadBookings().catch((error) => showAlert(error.message, true));
+  });
+  $('#refresh-dashboard').addEventListener('click', async () => {
+    try { await Promise.all([loadDashboard(), loadBookings()]); showAlert('Dashboard data refreshed.'); }
+    catch (error) { showAlert(error.message, true); }
+  });
+
+  Promise.all([loadDashboard(), loadBookings()]).catch((error) => showAlert(error.message, true));
+})();
