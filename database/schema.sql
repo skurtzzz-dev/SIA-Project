@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS bookings (
     category ENUM('Local', 'Foreign') NOT NULL,
     organization_name VARCHAR(180) NOT NULL,
     organizer_name VARCHAR(140) NOT NULL,
+    contact_number VARCHAR(11) NOT NULL,
+    contact_email VARCHAR(180) NOT NULL,
     visitor_count SMALLINT UNSIGNED NOT NULL,
     bus_count SMALLINT UNSIGNED NOT NULL DEFAULT 0,
     visit_date DATE NOT NULL,
@@ -50,8 +52,3 @@ CREATE TABLE IF NOT EXISTS booking_status_history (
         REFERENCES admins(id) ON DELETE SET NULL,
     INDEX idx_history_booking (booking_id, created_at)
 ) ENGINE=InnoDB;
-
--- Default staff sign-in account: username "root", password "1234".
-INSERT INTO admins (username, password_hash)
-VALUES ('root', '$2y$10$NYvY6Zlt5ugtG35YVfkPA.338AE5XsHLhpQyeDiU23zvv9GCid736')
-ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash);

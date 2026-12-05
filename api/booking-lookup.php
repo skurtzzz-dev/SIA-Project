@@ -12,7 +12,10 @@ $booking = $stmt->fetch();
 if (!$booking) {
     json_response(['success' => false, 'message' => 'No booking was found with that reference number.'], 404);
 }
+$booking['visitor_count'] = (int)$booking['visitor_count'];
+$booking['bus_count'] = (int)$booking['bus_count'];
 $booking['start_time'] = date('g:i A', strtotime($booking['start_time']));
 $booking['end_time'] = date('g:i A', strtotime($booking['end_time']));
 $booking['visit_date_label'] = date('F j, Y', strtotime($booking['visit_date']));
+$booking['booked_at_label'] = date('M j, Y g:i A', strtotime($booking['created_at']));
 json_response(['success' => true, 'booking' => $booking]);

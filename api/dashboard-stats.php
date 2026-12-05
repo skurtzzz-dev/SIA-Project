@@ -36,7 +36,7 @@ for ($i = 0; $i < 7; $i++) {
     ];
 }
 
-$todayStmt = $pdo->prepare('SELECT id, reference_no, category, organization_name, organizer_name, visitor_count, bus_count, start_time, end_time, status FROM bookings WHERE visit_date = ? ORDER BY start_time ASC');
+$todayStmt = $pdo->prepare('SELECT id, reference_no, category, organization_name, organizer_name, contact_number, contact_email, visitor_count, bus_count, start_time, end_time, status FROM bookings WHERE visit_date = ? ORDER BY start_time ASC');
 $todayStmt->execute([$today]);
 $todayBookings = $todayStmt->fetchAll();
 foreach ($todayBookings as &$booking) {

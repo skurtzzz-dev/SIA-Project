@@ -53,22 +53,12 @@ require_admin_page();
       <div class="section-title-row"><div><h2>Booking management</h2><p>Review requests and update reservation status.</p></div></div>
       <div class="panel bookings-panel">
         <div class="filter-bar"><label class="search-field"><span>⌕</span><input id="search-bookings" type="search" placeholder="Search reference, organization, organizer…"></label><label class="filter-field"><span>Visit date</span><input type="date" id="filter-date"></label><label class="filter-field"><span>Status</span><select id="filter-status"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Cancelled</option><option>Completed</option></select></label><button class="button button-outline button-sm" id="clear-filters" type="button">Clear</button></div>
-        <div class="table-wrap"><table class="data-table booking-table"><thead><tr><th>REFERENCE / DATE</th><th>ORGANIZATION</th><th>ORGANIZER</th><th>VISITORS / BUSES</th><th>TIME SLOT</th><th>STATUS</th><th>UPDATE</th></tr></thead><tbody id="bookings-table"><tr><td colspan="7" class="table-empty">Loading bookings…</td></tr></tbody></table></div>
+        <div class="table-wrap"><table class="data-table booking-table"><thead><tr><th>REFERENCE / DATE</th><th>ORGANIZATION</th><th>ORGANIZER / CONTACT</th><th>VISITORS / BUSES</th><th>TIME SLOT</th><th>STATUS</th><th>UPDATE</th></tr></thead><tbody id="bookings-table"><tr><td colspan="7" class="table-empty">Loading bookings…</td></tr></tbody></table></div>
         <div class="table-footer"><span id="booking-results">Showing bookings</span><span>Up to 300 records displayed</span></div>
       </div>
     </section>
     <footer class="admin-footer">Museum Booking & Scheduling System <span>•</span> Staff administration</footer>
   </main>
-  <div class="modal-backdrop" id="delete-modal" hidden>
-    <div class="success-modal delete-modal">
-      <h2>Delete booking?</h2>
-      <p>Permanently delete booking <strong id="delete-reference">this booking</strong>? This cannot be undone.</p>
-      <div class="modal-actions">
-        <button type="button" class="button button-outline button-sm" id="cancel-delete">Cancel</button>
-        <button type="button" class="button button-danger button-sm" id="confirm-delete">Confirm delete</button>
-      </div>
-    </div>
-  </div>
   <script src="../assets/js/admin.js"></script>
 </body>
 </html>
