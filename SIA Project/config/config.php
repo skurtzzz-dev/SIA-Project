@@ -6,7 +6,7 @@ return [
         'port' => 3306,
         'database' => 'museum_booking',
         'username' => 'root',
-        'password' => '',
+        'password' => 'root1234',
         'charset' => 'utf8mb4',
     ],
     'app' => [

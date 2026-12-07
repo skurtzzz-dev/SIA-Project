@@ -301,17 +301,17 @@ body.modal-open{overflow:hidden}
 .status-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.2px}
 .status-pill svg{flex:0 0 15px}
 .status-pending{background:#e5ca91;color:#3d2f12}
-.status-confirmed{background:#d5e2c6;color:#203724}
+.status-done{background:#d5e2c6;color:#203724}
+.status-rescheduled{background:#dce6f0;color:#203a52}
 .status-cancelled{background:#f2d8d8;color:#6e2626}
-.status-completed{background:#dbe4ec;color:#223b4f}
 
 .track-status-panel{border:1px solid #e7e1d4;border-radius:10px;background:#fffefa;padding:24px 26px;display:grid;grid-template-columns:48px 1fr;gap:18px;align-items:start}
 .track-status-panel.is-simple{grid-template-columns:1fr}
 .track-status-icon{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
 .track-status-pending .track-status-icon{background:#f2efe7;color:#2e3832}
-.track-status-confirmed .track-status-icon{background:#e3ece0;color:#245735}
+.track-status-done .track-status-icon{background:#e3ece0;color:#245735}
+.track-status-rescheduled .track-status-icon{background:#e7eef4;color:#2e5370}
 .track-status-cancelled .track-status-icon{background:#f7e6e6;color:#8f3232}
-.track-status-completed .track-status-icon{background:#e7eef4;color:#2e5370}
 
 .track-status-body{min-width:0}
 .track-status-body h2{font-family:'Playfair Display',Georgia,serif;font-size:clamp(22px,2.6vw,27px);line-height:1.18;letter-spacing:-.3px;color:#18231e;margin:0 0 6px}

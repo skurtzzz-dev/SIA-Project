@@ -39,13 +39,21 @@
       timeLabel: 'Requested time slot',
       dateLabel: 'Requested date',
     },
-    Confirmed: {
-      cls: 'confirmed',
-      pill: 'Confirmed',
-      headline: 'Your visit is confirmed!',
-      subtext: 'We look forward to welcoming your group at the museum.',
+    Rescheduled: {
+      cls: 'rescheduled',
+      pill: 'Rescheduled',
+      headline: 'Your visit has been rescheduled.',
+      subtext: 'The museum team moved this reservation to a new schedule. Please review the updated visit details below.',
+      timeLabel: 'New time slot',
+      dateLabel: 'New visit date',
+    },
+    Done: {
+      cls: 'done',
+      pill: 'Done',
+      headline: 'Your museum visit is complete.',
+      subtext: 'Thank you for visiting the museum. We hope your group had a memorable tour.',
       timeLabel: 'Time slot',
-      dateLabel: 'Requested date',
+      dateLabel: 'Visit date',
     },
     Cancelled: {
       cls: 'cancelled',
@@ -54,14 +62,6 @@
       subtext: 'This reservation is no longer active. You can submit a new group visit request anytime.',
       timeLabel: 'Requested time slot',
       dateLabel: 'Requested date',
-    },
-    Completed: {
-      cls: 'completed',
-      pill: 'Completed',
-      headline: 'Your museum visit is complete.',
-      subtext: 'Thank you for visiting the museum. We hope your group had a memorable tour.',
-      timeLabel: 'Time slot',
-      dateLabel: 'Visit date',
     },
   }[status] || {
     cls: 'pending',
@@ -83,8 +83,9 @@
   };
 
   function statusIcon(status, size) {
-    if (status === 'Confirmed' || status === 'Completed') return icons.checkCircle(size);
+    if (status === 'Done') return icons.checkCircle(size);
     if (status === 'Cancelled') return icons.closeCircle(size);
+    if (status === 'Rescheduled') return icons.calendar(size);
     return icons.clock(size);
   }
 
@@ -153,22 +154,23 @@
   }
 
   function buildProgress(status) {
-    const isConfirmed = status === 'Confirmed' || status === 'Completed';
+    const isPending = status === 'Pending';
     const isCancelled = status === 'Cancelled';
-    const stageClass = status === 'Pending' ? 'is-stage-2' : 'is-stage-3';
-    const themeClass = isConfirmed ? 'is-confirmed' : (isCancelled ? 'is-cancelled' : '');
+    const stageClass = isPending ? 'is-stage-2' : 'is-stage-3';
+    const themeClass = status === 'Done' || status === 'Rescheduled' ? 'is-confirmed' : (isCancelled ? 'is-cancelled' : '');
+    const finalLabel = status === 'Done' ? 'Done' : (status === 'Cancelled' ? 'Cancelled' : 'Rescheduled');
 
     const steps = [
       { label: 'Received', state: 'is-done', icon: icons.check(13) },
       {
         label: 'Under Review',
-        state: status === 'Pending' ? 'is-current' : 'is-done',
-        icon: status === 'Pending' ? '' : icons.check(13),
+        state: isPending ? 'is-current' : 'is-done',
+        icon: isPending ? '' : icons.check(13),
       },
       {
-        label: isCancelled ? 'Cancelled' : (status === 'Confirmed' ? 'Confirmed' : (status === 'Completed' ? 'Completed' : 'Decision')),
-        state: status === 'Pending' ? '' : (isCancelled ? 'is-cancelled' : 'is-done'),
-        icon: status === 'Pending' ? '' : (isCancelled ? icons.close(12) : icons.check(13)),
+        label: isPending ? 'Decision' : finalLabel,
+        state: isPending ? '' : (isCancelled ? 'is-cancelled' : 'is-done'),
+        icon: isPending ? '' : (isCancelled ? icons.close(12) : icons.check(13)),
       },
     ];
 
@@ -219,7 +221,7 @@
   }
 
   function buildVisitSection(booking, status, meta) {
-    if (status === 'Confirmed') {
+    if (status === 'Done' || status === 'Rescheduled') {
       return `
         <div class="track-visit-confirmed">
           <span class="track-visit-confirmed-badge" aria-hidden="true">${icons.check(14)}</span>
@@ -252,7 +254,7 @@
   function showBooking(booking) {
     const status = String(booking.status || 'Pending');
     const meta = statusMeta(status);
-    const isConfirmed = status === 'Confirmed';
+    const isDecided = status === 'Done' || status === 'Rescheduled';
 
     lookupView.hidden = true;
     result.hidden = false;
@@ -275,18 +277,18 @@
           <div class="track-status-body">
             <h2>${escapeText(meta.headline)}</h2>
             <p class="track-status-sub">${escapeText(meta.subtext)}</p>
-            ${isConfirmed ? '' : buildProgress(status)}
+            ${isDecided ? '' : buildProgress(status)}
             ${buildVisitSection(booking, status, meta)}
             ${buildExtraDetails(booking)}
           </div>
         </div>
 
         <div class="track-actions">
-          ${isConfirmed
+          ${isDecided
             ? '<button type="button" class="track-btn-primary" data-toggle-details aria-expanded="false" aria-controls="track-extra-details">View booking details <span aria-hidden="true">→</span></button>'
             : ''}
           <a class="track-btn-outline" href="index.php">${status === 'Cancelled' ? 'Book a new visit' : 'Back to booking'}</a>
-          ${isConfirmed
+          ${isDecided
             ? ''
             : '<button type="button" class="track-btn-ghost" data-toggle-details aria-expanded="false" aria-controls="track-extra-details">View full details</button>'}
           <button type="button" class="track-btn-ghost" data-track-again>Check another reference</button>
@@ -300,7 +302,7 @@
         const opening = extraDetails.hidden;
         extraDetails.hidden = !opening;
         detailsToggle.setAttribute('aria-expanded', String(opening));
-        if (isConfirmed) {
+        if (isDecided) {
           detailsToggle.innerHTML = opening
             ? 'Hide booking details'
             : 'View booking details <span aria-hidden="true">→</span>';

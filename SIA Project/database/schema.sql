@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS bookings (
     visit_date DATE NOT NULL,
     start_time TIME NOT NULL,
     end_time TIME NOT NULL,
-    status ENUM('Pending', 'Confirmed', 'Cancelled', 'Completed') NOT NULL DEFAULT 'Pending',
+    status ENUM('Pending', 'Done', 'Cancelled', 'Rescheduled') NOT NULL DEFAULT 'Pending',
     admin_notes VARCHAR(500) NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

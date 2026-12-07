@@ -9,7 +9,7 @@ $weekEnd = get_week_end($today);
 $monthStart = date('Y-m-01');
 $monthEnd = date('Y-m-t');
 
-$counts = ['Pending' => 0, 'Confirmed' => 0, 'Cancelled' => 0, 'Completed' => 0];
+$counts = ['Pending' => 0, 'Done' => 0, 'Cancelled' => 0, 'Rescheduled' => 0];
 foreach ($pdo->query('SELECT status, COUNT(*) AS total FROM bookings GROUP BY status')->fetchAll() as $row) {
     $counts[$row['status']] = (int)$row['total'];
 }

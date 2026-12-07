@@ -10,7 +10,8 @@
 
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char]));
   const number = (value) => Number(value || 0).toLocaleString('en-PH');
-  const statusClass = (status) => ({ Pending: 'pending', Confirmed: 'confirmed', Cancelled: 'cancelled', Completed: 'completed' }[status] || 'pending');
+  const statusClass = (status) => ({ Pending: 'pending', Done: 'done', Cancelled: 'cancelled', Rescheduled: 'rescheduled' }[status] || 'pending');
+  const statusLabel = (status) => (status === 'Done' ? 'Confirmed' : status);
 
   function showAlert(text, isError = false) {
     const box = $('#admin-alert');
@@ -33,13 +34,13 @@
     $('#stat-weekly').textContent = number(data.visitors.weekly);
     $('#stat-monthly').textContent = number(data.visitors.monthly);
     $('#stat-pending').textContent = number(data.statuses.Pending);
-    $('#status-confirmed').textContent = number(data.statuses.Confirmed);
-    $('#status-pending').textContent = number(data.statuses.Pending);
+    $('#status-done').textContent = number(data.statuses.Done);
+    $('#status-rescheduled').textContent = number(data.statuses.Rescheduled);
     $('#status-cancelled').textContent = number(data.statuses.Cancelled);
-    $('#status-completed').textContent = number(data.statuses.Completed);
     const total = Object.values(data.statuses).reduce((sum, value) => sum + Number(value), 0);
     $('#status-total').textContent = number(total);
-    $('#today-subtitle').textContent = `All groups scheduled for ${data.date_label}.`;
+    $('#today-subtitle').textContent = 'All group visits scheduled for today.';
+    $('#today-date').textContent = data.date_label;
     renderWeekly(data.weekly || []);
     renderToday(data.today_schedule || []);
   }
@@ -60,11 +61,11 @@
       return;
     }
     $('#today-table').innerHTML = rows.map((row) => `<tr>
-      <td><strong class="time-primary">${escapeHtml(row.time_label)}</strong></td>
-      <td><strong>${escapeHtml(row.organization_name)}</strong><small class="table-sub">${escapeHtml(row.organizer_name)} · ${escapeHtml(row.category)}</small><small class="table-sub">${escapeHtml(row.contact_number)} · ${escapeHtml(row.contact_email)}</small></td>
-      <td>${number(row.visitor_count)}</td><td>${number(row.bus_count)}</td>
-      <td><span class="status-pill ${statusClass(row.status)}">${escapeHtml(row.status)}</span></td>
-    </tr>`).join('');
+        <td><strong class="time-primary">${escapeHtml(row.time_label)}</strong></td>
+        <td><strong>${escapeHtml(row.organization_name)}</strong><small class="table-sub">${escapeHtml(row.organizer_name)} · ${escapeHtml(row.category)}</small><small class="table-sub">${escapeHtml(row.contact_number)} · ${escapeHtml(row.contact_email)}</small></td>
+        <td>${number(row.visitor_count)}</td><td>${number(row.bus_count)}</td>
+        <td><span class="status-pill ${statusClass(row.status)}">${escapeHtml(statusLabel(row.status))}</span></td>
+      </tr>`).join('');
   }
 
   async function loadBookings() {
@@ -72,10 +73,12 @@
     const date = $('#filter-date').value;
     const status = $('#filter-status').value;
     const q = $('#search-bookings').value.trim();
+    const sort = $('#sort-bookings').value;
     if (date) params.set('date', date);
     if (status) params.set('status', status);
     if (q) params.set('q', q);
-    $('#bookings-table').innerHTML = '<tr><td colspan="7" class="table-empty">Loading bookings…</td></tr>';
+    if (sort) params.set('sort', sort);
+    $('#bookings-table').innerHTML = '<tr><td colspan="9" class="table-empty">Loading bookings…</td></tr>';
     const data = await requestJson(`../api/admin-bookings.php?${params.toString()}`);
     renderBookings(data.bookings || []);
   }
@@ -83,26 +86,39 @@
   function renderBookings(rows) {
     $('#booking-results').textContent = `Showing ${rows.length} booking${rows.length === 1 ? '' : 's'}`;
     if (!rows.length) {
-      $('#bookings-table').innerHTML = '<tr><td colspan="7" class="table-empty">No bookings match your filters.</td></tr>';
+      $('#bookings-table').innerHTML = '<tr><td colspan="9" class="table-empty">No bookings match your filters.</td></tr>';
       return;
     }
-    const options = ['Pending', 'Confirmed', 'Cancelled', 'Completed'];
-    $('#bookings-table').innerHTML = rows.map((row) => `
-      <tr>
-        <td><strong class="reference-text">${escapeHtml(row.reference_no)}</strong><small class="table-sub">Visit: ${escapeHtml(row.visit_date_label)}</small><small class="table-sub">Booked: ${escapeHtml(row.booked_at_label)}</small></td>
-        <td><strong>${escapeHtml(row.organization_name)}</strong><small class="table-sub">${escapeHtml(row.category)}</small></td>
-        <td>${escapeHtml(row.organizer_name)}<small class="table-sub">${escapeHtml(row.contact_number)}</small><small class="table-sub">${escapeHtml(row.contact_email)}</small></td>
-        <td><strong>${number(row.visitor_count)} visitors</strong><small class="table-sub">${number(row.bus_count)} buses</small></td>
-        <td><span class="time-primary">${escapeHtml(row.time_label)}</span></td>
-        <td><span class="status-pill ${statusClass(row.status)}">${escapeHtml(row.status)}</span></td>
-        <td><select class="status-select" data-booking-id="${Number(row.id)}" aria-label="Update status for ${escapeHtml(row.reference_no)}">${options.map((option) => `<option ${option === row.status ? 'selected' : ''}>${option}</option>`).join('')}</select></td>
-      </tr>`).join('');
+    const options = [
+      { value: 'Pending', label: 'Pending' },
+      { value: 'Done', label: 'Confirmed' },
+      { value: 'Rescheduled', label: 'Rescheduled' },
+      { value: 'Cancelled', label: 'Cancelled' },
+    ];
+    $('#bookings-table').innerHTML = rows.map((row) => {
+      const statusOptions = options.map((option) => {
+        const selected = option.value === row.status ? 'selected' : '';
+        return `<option value="${option.value}" ${selected}>${option.label}</option>`;
+      }).join('');
+      return `
+        <tr>
+          <td><strong class="reference-text">${escapeHtml(row.reference_no)}</strong></td>
+          <td><strong>${escapeHtml(row.visit_date_label)}</strong><small class="table-sub">${escapeHtml(row.time_label)}</small></td>
+          <td><strong>${escapeHtml(row.booked_date_label)}</strong><small class="table-sub">${escapeHtml(row.booked_time_label)}</small></td>
+          <td><strong>${escapeHtml(row.organization_name)}</strong><small class="table-sub">${escapeHtml(row.category)}</small></td>
+          <td>${escapeHtml(row.organizer_name)}<small class="table-sub">${escapeHtml(row.contact_number)}</small><small class="table-sub">${escapeHtml(row.contact_email)}</small></td>
+          <td><strong>${number(row.visitor_count)}</strong></td>
+          <td><strong>${number(row.bus_count)}</strong></td>
+          <td><span class="status-pill ${statusClass(row.status)}">${escapeHtml(statusLabel(row.status))}</span></td>
+          <td><div class="row-actions"><select class="status-select" data-booking-id="${Number(row.id)}" data-current="${escapeHtml(row.status)}" aria-label="Status for ${escapeHtml(row.reference_no)}">${statusOptions}</select><button type="button" class="delete-booking" data-booking-id="${Number(row.id)}" data-reference="${escapeHtml(row.reference_no)}" title="Delete booking" aria-label="Delete booking ${escapeHtml(row.reference_no)}"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5"/><path d="M14 11v5"/></svg></button></div></td>
+        </tr>`;
+    }).join('');
   }
 
   $('#bookings-table').addEventListener('change', async (event) => {
     const select = event.target.closest('.status-select');
     if (!select) return;
-    const previous = select.dataset.previous || select.querySelector('option[selected]')?.value || '';
+    const previous = select.dataset.current || 'Pending';
     select.disabled = true;
     try {
       await requestJson('../api/admin-bookings.php', {
@@ -110,13 +126,61 @@
         headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
         body: JSON.stringify({ id: Number(select.dataset.bookingId), status: select.value }),
       });
+      select.dataset.current = select.value;
       showAlert('Booking status updated.');
       await Promise.all([loadDashboard(), loadBookings()]);
     } catch (error) {
       showAlert(error.message, true);
-      select.value = previous || 'Pending';
+      select.value = previous;
     } finally {
       select.disabled = false;
+    }
+  });
+
+  const deleteModal = $('#delete-modal');
+  const deleteDesc = $('#delete-desc');
+  const confirmDelete = $('#confirm-delete');
+  let pendingDelete = null;
+
+  function closeDeleteModal() {
+    deleteModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    pendingDelete = null;
+  }
+
+  $('#bookings-table').addEventListener('click', (event) => {
+    const button = event.target.closest('.delete-booking');
+    if (!button) return;
+    pendingDelete = button;
+    deleteDesc.textContent = `Booking ${button.dataset.reference || 'this booking'} will be permanently removed along with its status history. This cannot be undone.`;
+    deleteModal.hidden = false;
+    document.body.classList.add('modal-open');
+    confirmDelete.focus();
+  });
+
+  $('#cancel-delete').addEventListener('click', closeDeleteModal);
+  deleteModal.addEventListener('click', (event) => { if (event.target === deleteModal) closeDeleteModal(); });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !deleteModal.hidden) closeDeleteModal(); });
+
+  confirmDelete.addEventListener('click', async () => {
+    if (!pendingDelete) return;
+    const button = pendingDelete;
+    confirmDelete.disabled = true;
+    button.disabled = true;
+    try {
+      await requestJson('../api/admin-bookings.php', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+        body: JSON.stringify({ id: Number(button.dataset.bookingId) }),
+      });
+      closeDeleteModal();
+      showAlert('Booking deleted.');
+      await Promise.all([loadDashboard(), loadBookings()]);
+    } catch (error) {
+      showAlert(error.message, true);
+      button.disabled = false;
+    } finally {
+      confirmDelete.disabled = false;
     }
   });
 
@@ -126,10 +190,12 @@
   });
   $('#filter-date').addEventListener('change', () => loadBookings().catch((error) => showAlert(error.message, true)));
   $('#filter-status').addEventListener('change', () => loadBookings().catch((error) => showAlert(error.message, true)));
+  $('#sort-bookings').addEventListener('change', () => loadBookings().catch((error) => showAlert(error.message, true)));
   $('#clear-filters').addEventListener('click', () => {
     $('#filter-date').value = '';
     $('#filter-status').value = '';
     $('#search-bookings').value = '';
+    $('#sort-bookings').value = 'pax_desc';
     loadBookings().catch((error) => showAlert(error.message, true));
   });
   $('#refresh-dashboard').addEventListener('click', async () => {

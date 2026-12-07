@@ -36,29 +36,39 @@ require_admin_page();
       <div class="analytics-grid">
         <section class="panel weekly-panel"><div class="panel-heading"><div><h3>Weekly visitor activity</h3><p>Visitors per day, excluding cancelled bookings.</p></div><span class="panel-tag">THIS WEEK</span></div><div id="weekly-chart" class="weekly-chart"><div class="chart-empty">Loading visitor activity…</div></div></section>
         <section class="panel status-panel"><div class="panel-heading"><div><h3>Booking status</h3><p>All reservation requests.</p></div></div><div class="status-list">
-          <div class="status-line"><span><i class="status-dot dot-confirmed"></i>Confirmed</span><strong id="status-confirmed">—</strong></div>
-          <div class="status-line"><span><i class="status-dot dot-pending"></i>Pending</span><strong id="status-pending">—</strong></div>
+          <div class="status-line"><span><i class="status-dot dot-done"></i>Confirmed</span><strong id="status-done">—</strong></div>
+          <div class="status-line"><span><i class="status-dot dot-rescheduled"></i>Rescheduled</span><strong id="status-rescheduled">—</strong></div>
           <div class="status-line"><span><i class="status-dot dot-cancelled"></i>Cancelled</span><strong id="status-cancelled">—</strong></div>
-          <div class="status-line"><span><i class="status-dot dot-completed"></i>Completed</span><strong id="status-completed">—</strong></div>
         </div><div class="status-total"><span>Total reservations</span><strong id="status-total">—</strong></div></section>
       </div>
     </section>
 
     <section class="admin-section" id="today">
-      <div class="section-title-row"><div><h2>Today's schedule</h2><p id="today-subtitle">All groups scheduled for today.</p></div><span class="schedule-count" id="today-count">0 bookings</span></div>
+      <div class="section-title-row"><div><h2>Today's schedule</h2><p id="today-subtitle">All groups scheduled for today.</p></div><div class="today-heading"><strong class="today-date" id="today-date">—</strong><span class="schedule-count" id="today-count">0 bookings</span></div></div>
       <div class="panel schedule-panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>TIME</th><th>ORGANIZER / ORGANIZATION</th><th>VISITORS</th><th>BUSES</th><th>STATUS</th></tr></thead><tbody id="today-table"><tr><td colspan="5" class="table-empty">Loading today's schedule…</td></tr></tbody></table></div></div>
     </section>
 
     <section class="admin-section" id="bookings">
       <div class="section-title-row"><div><h2>Booking management</h2><p>Review requests and update reservation status.</p></div></div>
       <div class="panel bookings-panel">
-        <div class="filter-bar"><label class="search-field"><span>⌕</span><input id="search-bookings" type="search" placeholder="Search reference, organization, organizer…"></label><label class="filter-field"><span>Visit date</span><input type="date" id="filter-date"></label><label class="filter-field"><span>Status</span><select id="filter-status"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Cancelled</option><option>Completed</option></select></label><button class="button button-outline button-sm" id="clear-filters" type="button">Clear</button></div>
-        <div class="table-wrap"><table class="data-table booking-table"><thead><tr><th>REFERENCE / DATE</th><th>ORGANIZATION</th><th>ORGANIZER / CONTACT</th><th>VISITORS / BUSES</th><th>TIME SLOT</th><th>STATUS</th><th>UPDATE</th></tr></thead><tbody id="bookings-table"><tr><td colspan="7" class="table-empty">Loading bookings…</td></tr></tbody></table></div>
+        <div class="filter-bar"><label class="search-field"><span>⌕</span><input id="search-bookings" type="search" placeholder="Search reference, organization, organizer…"></label><label class="filter-field"><span>Visit date</span><input type="date" id="filter-date"></label><label class="filter-field"><span>Status</span><select id="filter-status"><option value="">All statuses</option><option>Pending</option><option value="Done">Confirmed</option><option value="Cancelled">Cancelled</option><option value="Rescheduled">Rescheduled</option></select></label><label class="filter-field"><span>Sort by</span><select id="sort-bookings"><option value="pax_desc" selected>Pax (high → low)</option><option value="pax_asc">Pax (low → high)</option><option value="visit_date">Visit date</option></select></label><button class="button button-outline button-sm" id="clear-filters" type="button">Clear</button></div>
+        <div class="table-wrap"><table class="data-table booking-table"><thead><tr><th>REFERENCE</th><th>VISIT DATE</th><th>BOOKED DATE</th><th>ORGANIZATION</th><th>ORGANIZER / CONTACT</th><th>VISITORS</th><th>BUSES</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="bookings-table"><tr><td colspan="9" class="table-empty">Loading bookings…</td></tr></tbody></table></div>
         <div class="table-footer"><span id="booking-results">Showing bookings</span><span>Up to 300 records displayed</span></div>
       </div>
     </section>
     <footer class="admin-footer">Intramuros Light and Sound Museum <span>•</span> Staff administration</footer>
   </main>
+  <div class="modal-backdrop" id="delete-modal" hidden>
+    <div class="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-desc">
+      <div class="confirm-icon" aria-hidden="true">!</div>
+      <h2 id="delete-title">Delete booking?</h2>
+      <p id="delete-desc">This permanently removes the reservation and its status history. This cannot be undone.</p>
+      <div class="confirm-actions">
+        <button type="button" class="button button-outline button-sm" id="cancel-delete">Cancel</button>
+        <button type="button" class="button button-danger button-sm" id="confirm-delete">Delete booking</button>
+      </div>
+    </div>
+  </div>
   <script src="../assets/js/sound.js"></script>
   <script src="../assets/js/admin.js"></script>
 </body>

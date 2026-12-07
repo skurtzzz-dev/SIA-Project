@@ -60,7 +60,7 @@ try {
     $lock = $pdo->prepare('SELECT visit_date FROM schedule_locks WHERE visit_date = ? FOR UPDATE');
     $lock->execute([$date]);
 
-    $conflict = $pdo->prepare("SELECT id FROM bookings WHERE visit_date = ? AND status IN ('Pending', 'Confirmed') AND start_time < ? AND end_time > ? LIMIT 1");
+    $conflict = $pdo->prepare("SELECT id FROM bookings WHERE visit_date = ? AND status IN ('Pending', 'Rescheduled') AND start_time < ? AND end_time > ? LIMIT 1");
     $conflict->execute([$date, $slot['end_time'], $slot['start_time']]);
     if ($conflict->fetch()) {
         $pdo->rollBack();
