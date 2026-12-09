@@ -12,7 +12,7 @@ A PHP 8+ and MySQL web application with two interfaces:
 - Visit duration: 35 minutes per group.
 - Slots are generated back-to-back, starting at 8:00 AM.
 - The final complete slot is 5:55 PM–6:30 PM. The remaining 30 minutes are unused because another 35-minute visit would extend past closing.
-- Pending and Rescheduled bookings reserve their time slots. Done and Cancelled bookings do not block a slot.
+- Pending, Rescheduled, and Done (Confirmed) bookings reserve their time slots in the visitor dashboard. Only Cancelled bookings release a slot.
 - There is no configured visitor-per-group limit. The booking form accepts 1–5,000 visitors and 0–100 buses as input validation bounds; change these in `api/bookings.php` if needed.
 - The museum can only be booked for future dates. Same-day slots that have already started are unavailable.
 
@@ -95,8 +95,8 @@ museum-booking-system/
 1. Visitor submits a request. New bookings start in the hidden **Pending** state.
 2. Pending and Rescheduled requests block the selected 35-minute slot.
 3. Staff can mark a booking as **Done**, **Cancelled**, or **Rescheduled**.
-4. Cancelling a booking releases its time slot. A cancelled booking can be moved back to Rescheduled only if the slot is still free.
-5. Done bookings remain in reports (and count toward the organizer's pax history) but do not block a slot.
+4. Cancelling a booking releases its time slot. A cancelled booking can be moved back to an active status only if the slot is still free.
+5. Confirming a booking (Done) keeps the slot booked in the visitor dashboard, and Done bookings remain in reports and count toward the organizer's pax history.
 6. The admin booking table can be sorted by pax and shows each organizer's total pax from prior Done visits, matched by contact email.
 7. The **Visitor sources** section ranks every school/organization by the visitors and buses it has brought in, and highlights the **top tour operator** (the organizer/contact person) along with a leaderboard. Both use bookings marked **Done**, so totals reflect completed museum visits.
 

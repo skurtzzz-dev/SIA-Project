@@ -97,16 +97,17 @@ try {
         json_response(['success' => false, 'message' => 'Booking not found.'], 404);
     }
     $oldStatus = $booking['status'];
-    if (in_array($newStatus, ['Pending', 'Rescheduled'], true)) {
+    // Every status except Cancelled keeps the slot reserved, including Done/Confirmed.
+    if ($newStatus !== 'Cancelled') {
         $lockInsert = $pdo->prepare('INSERT IGNORE INTO schedule_locks (visit_date) VALUES (?)');
         $lockInsert->execute([$booking['visit_date']]);
         $lock = $pdo->prepare('SELECT visit_date FROM schedule_locks WHERE visit_date = ? FOR UPDATE');
         $lock->execute([$booking['visit_date']]);
-        $conflict = $pdo->prepare("SELECT id FROM bookings WHERE visit_date = ? AND id <> ? AND status IN ('Pending', 'Rescheduled') AND start_time < ? AND end_time > ? LIMIT 1");
+        $conflict = $pdo->prepare("SELECT id FROM bookings WHERE visit_date = ? AND id <> ? AND status <> 'Cancelled' AND start_time < ? AND end_time > ? LIMIT 1");
         $conflict->execute([$booking['visit_date'], $id, $booking['end_time'], $booking['start_time']]);
         if ($conflict->fetch()) {
             $pdo->rollBack();
-            json_response(['success' => false, 'message' => 'This time slot is already occupied by another pending or rescheduled booking.'], 409);
+            json_response(['success' => false, 'message' => 'This time slot is already occupied by another active booking.'], 409);
         }
     }
     $update = $pdo->prepare('UPDATE bookings SET status = ?, admin_notes = ? WHERE id = ?');

@@ -13,7 +13,7 @@ if ($date < date('Y-m-d')) {
     json_response(['success' => true, 'date' => $date, 'is_open' => true, 'slots' => [], 'message' => 'Past dates cannot be booked.']);
 }
 
-$stmt = $pdo->prepare("SELECT start_time, end_time FROM bookings WHERE visit_date = ? AND status IN ('Pending', 'Rescheduled')");
+$stmt = $pdo->prepare("SELECT start_time, end_time FROM bookings WHERE visit_date = ? AND status <> 'Cancelled'");
 $stmt->execute([$date]);
 $occupied = [];
 foreach ($stmt->fetchAll() as $row) {

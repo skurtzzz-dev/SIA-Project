@@ -11,6 +11,7 @@
   const submitButton = document.getElementById('submit-booking');
   const modal = document.getElementById('success-modal');
   let currentSlots = [];
+  let slotRequestId = 0;
 
   const today = new Date();
   const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -218,7 +219,9 @@
     slotsContainer.innerHTML = `<div class="slots-empty">${escapeText(text)}</div>`;
   }
 
-  async function loadSlots(date) {
+  async function loadSlots(date, preserveSelection = false) {
+    const keepTime = preserveSelection ? selectedTime.value : '';
+    const requestId = ++slotRequestId;
     clearSelection();
     if (!date) {
       showSlotMessage('Select a visit date to view available time slots.');
@@ -228,6 +231,7 @@
     try {
       const response = await fetch(`api/availability.php?date=${encodeURIComponent(date)}`, { headers: { 'Accept': 'application/json' } });
       const data = await response.json();
+      if (requestId !== slotRequestId) return;
       if (!response.ok || !data.success) throw new Error(data.message || 'Could not load availability.');
       currentSlots = data.slots || [];
       if (!data.is_open) {
@@ -243,12 +247,24 @@
         const status = disabled ? (slot.status === 'Booked' ? 'Booked' : 'Unavailable') : 'Available';
         return `<button type="button" class="slot-button ${disabled ? 'slot-disabled' : ''}" data-time="${escapeText(slot.start_time)}" data-label="${escapeText(slot.label)}" ${disabled ? 'disabled' : ''}><strong>${escapeText(slot.label)}</strong><small>${status}</small></button>`;
       }).join('');
+      if (keepTime) {
+        const kept = slotsContainer.querySelector(`.slot-button[data-time="${keepTime}"]:not(:disabled)`);
+        if (kept) {
+          kept.classList.add('selected');
+          selectedTime.value = kept.dataset.time;
+          selectedLabel.textContent = kept.dataset.label;
+          selectedBox.hidden = false;
+        }
+      }
     } catch (error) {
-      showSlotMessage(error.message || 'Unable to retrieve available slots.');
+      if (requestId === slotRequestId) showSlotMessage(error.message || 'Unable to retrieve available slots.');
     }
   }
 
   dateInput.addEventListener('change', () => loadSlots(dateInput.value));
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && dateInput.value) loadSlots(dateInput.value, true);
+  });
   slotsContainer.addEventListener('click', (event) => {
     const button = event.target.closest('.slot-button:not(:disabled)');
     if (!button) return;
@@ -327,6 +343,7 @@
         } else {
           showErrors([{ name: '', msg: data.message || 'Could not submit your booking. Please try again.' }], 'Your booking could not be submitted.');
         }
+        if (response.status === 409 && dateInput.value) await loadSlots(dateInput.value);
         return;
       }
 
