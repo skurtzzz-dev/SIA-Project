@@ -13,6 +13,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $orderBy = 'b.visitor_count DESC, b.visit_date DESC, b.start_time ASC';
     } elseif ($sort === 'pax_asc') {
         $orderBy = 'b.visitor_count ASC, b.visit_date DESC, b.start_time ASC';
+    } elseif ($sort === 'visit_date_asc') {
+        $orderBy = 'b.visit_date ASC, b.start_time ASC';
+    } elseif ($sort === 'visit_date_desc') {
+        $orderBy = 'b.visit_date DESC, b.start_time ASC';
     }
     $where = [];
     $params = [];

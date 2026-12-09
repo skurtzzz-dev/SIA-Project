@@ -17,6 +17,7 @@ require_admin_page();
     <a class="brand admin-brand" href="index.php"><span class="brand-mark">M</span><span><strong>Intramuros Light and Sound Museum</strong><small>ADMINISTRATION</small></span></a>
     <div class="sidebar-label">WORKSPACE</div>
     <a class="sidebar-link active" href="#overview"><span>▦</span> Overview</a>
+    <a class="sidebar-link" href="#sources"><span>◈</span> Visitor sources</a>
     <a class="sidebar-link" href="#bookings"><span>▤</span> Bookings</a>
     <a class="sidebar-link" href="#today"><span>◷</span> Today's schedule</a>
     <div class="sidebar-bottom"><div class="staff-profile"><span class="avatar">A</span><span><strong><?= e($_SESSION['admin_username'] ?? 'Admin') ?></strong><small>Museum staff</small></span></div><a class="sidebar-logout" href="logout.php">Sign out <span>↗</span></a></div>
@@ -43,6 +44,21 @@ require_admin_page();
       </div>
     </section>
 
+    <section class="admin-section" id="sources">
+      <div class="section-title-row"><div><h2>Visitor sources</h2><p>Which schools, organizations, and tour operators bring the most visitors and buses.</p></div><span class="panel-tag">COMPLETED VISITS</span></div>
+      <div class="sources-grid">
+        <section class="panel sources-panel">
+          <div class="panel-heading"><div><h3>Schools &amp; organizations</h3><p>Visitors and buses brought in by each group.</p></div><span class="panel-tag" id="org-count">—</span></div>
+          <div class="table-wrap"><table class="data-table sources-table"><thead><tr><th>#</th><th>SCHOOL / ORGANIZATION</th><th>VISITS</th><th>VISITORS</th><th>BUSES</th></tr></thead><tbody id="org-table"><tr><td colspan="5" class="table-empty">Loading organizations…</td></tr></tbody></table></div>
+        </section>
+        <section class="panel operator-panel">
+          <div class="panel-heading"><div><h3>Top tour operator</h3><p>Organizer with the most visitors brought in.</p></div></div>
+          <div id="top-operator" class="operator-spotlight"><div class="operator-empty">Loading tour operator…</div></div>
+          <div class="operator-rest"><div class="operator-rest-title">LEADERBOARD</div><div id="operator-list" class="operator-list"></div></div>
+        </section>
+      </div>
+    </section>
+
     <section class="admin-section" id="today">
       <div class="section-title-row"><div><h2>Today's schedule</h2><p id="today-subtitle">All groups scheduled for today.</p></div><div class="today-heading"><strong class="today-date" id="today-date">—</strong><span class="schedule-count" id="today-count">0 bookings</span></div></div>
       <div class="panel schedule-panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>TIME</th><th>ORGANIZER / ORGANIZATION</th><th>VISITORS</th><th>BUSES</th><th>STATUS</th></tr></thead><tbody id="today-table"><tr><td colspan="5" class="table-empty">Loading today's schedule…</td></tr></tbody></table></div></div>
@@ -51,7 +67,7 @@ require_admin_page();
     <section class="admin-section" id="bookings">
       <div class="section-title-row"><div><h2>Booking management</h2><p>Review requests and update reservation status.</p></div></div>
       <div class="panel bookings-panel">
-        <div class="filter-bar"><label class="search-field"><span>⌕</span><input id="search-bookings" type="search" placeholder="Search reference, organization, organizer…"></label><label class="filter-field"><span>Visit date</span><input type="date" id="filter-date"></label><label class="filter-field"><span>Status</span><select id="filter-status"><option value="">All statuses</option><option>Pending</option><option value="Done">Confirmed</option><option value="Cancelled">Cancelled</option><option value="Rescheduled">Rescheduled</option></select></label><label class="filter-field"><span>Sort by</span><select id="sort-bookings"><option value="pax_desc" selected>Pax (high → low)</option><option value="pax_asc">Pax (low → high)</option><option value="visit_date">Visit date</option></select></label><button class="button button-outline button-sm" id="clear-filters" type="button">Clear</button></div>
+        <div class="filter-bar"><label class="search-field"><span>⌕</span><input id="search-bookings" type="search" placeholder="Search reference, organization, organizer…"></label><label class="filter-field"><span>Visit date</span><input type="date" id="filter-date"></label><label class="filter-field"><span>Status</span><select id="filter-status"><option value="">All statuses</option><option>Pending</option><option value="Done">Confirmed</option><option value="Cancelled">Cancelled</option><option value="Rescheduled">Rescheduled</option></select></label><label class="filter-field"><span>Sort by</span><select id="sort-bookings"><option value="pax_desc" selected>Pax (high → low)</option><option value="pax_asc">Pax (low → high)</option><option value="visit_date_desc">Visit date (latest)</option><option value="visit_date_asc">Visit date (oldest)</option></select></label><button class="button button-outline button-sm" id="clear-filters" type="button">Clear</button></div>
         <div class="table-wrap"><table class="data-table booking-table"><thead><tr><th>REFERENCE</th><th>VISIT DATE</th><th>BOOKED DATE</th><th>ORGANIZATION</th><th>ORGANIZER / CONTACT</th><th>VISITORS</th><th>BUSES</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="bookings-table"><tr><td colspan="9" class="table-empty">Loading bookings…</td></tr></tbody></table></div>
         <div class="table-footer"><span id="booking-results">Showing bookings</span><span>Up to 300 records displayed</span></div>
       </div>
@@ -66,6 +82,17 @@ require_admin_page();
       <div class="confirm-actions">
         <button type="button" class="button button-outline button-sm" id="cancel-delete">Cancel</button>
         <button type="button" class="button button-danger button-sm" id="confirm-delete">Delete booking</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="done-modal" hidden>
+    <div class="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="done-title" aria-describedby="done-desc">
+      <div class="confirm-icon confirm-icon-success" aria-hidden="true">✓</div>
+      <h2 id="done-title">Mark booking as done?</h2>
+      <p id="done-desc">This will mark the booking as done and count the group's visitors and buses toward the museum totals.</p>
+      <div class="confirm-actions">
+        <button type="button" class="button button-outline button-sm" id="cancel-done">Cancel</button>
+        <button type="button" class="button button-primary button-sm" id="confirm-done">Confirm done</button>
       </div>
     </div>
   </div>

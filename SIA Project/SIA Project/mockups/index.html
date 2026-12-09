@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Museum Visit Booking — UI/UX Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1f2a28; --muted:#61706a; --paper:#f4f4ee; --surface:#fff;
+    --line:#e3e5db; --green:#2f6655; --green-dark:#234f41; --green-soft:#eaf2ed;
+    --gold:#c59654; --gold-soft:#f6efe3; --shadow:0 22px 60px rgba(30,48,40,.10);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',Arial,sans-serif;font-size:16px;line-height:1.6}
+  a{color:inherit;text-decoration:none}
+  .wrap{width:min(1180px,calc(100% - 44px));margin:0 auto}
+  h1,h2,h3{font-family:'Playfair Display',Georgia,serif;margin:0;line-height:1.08;letter-spacing:-.6px}
+  h1 em{font-style:italic;color:var(--green)}
+
+  .hero{padding:64px 0 44px;text-align:center;background:radial-gradient(1000px 400px at 50% -10%,#e7efe7,transparent)}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--green);font-size:11px;font-weight:700;letter-spacing:2px}
+  .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  .hero h1{font-size:clamp(36px,5vw,58px);margin:16px 0 16px}
+  .hero p{max-width:660px;margin:0 auto;color:var(--muted);font-size:17px}
+  .notice{max-width:720px;margin:26px auto 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 18px;font-size:13.5px;color:var(--muted);display:flex;gap:10px;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(30,48,40,.05)}
+  .notice strong{color:var(--ink)}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:20px 0 70px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .2s ease,box-shadow .2s ease}
+  .card:hover{transform:translateY(-5px);box-shadow:0 30px 70px rgba(30,48,40,.16)}
+  .thumb{height:190px;position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+  .tag{position:absolute;top:14px;left:14px;z-index:3;background:rgba(255,255,255,.92);color:var(--green);font-size:10px;font-weight:800;letter-spacing:1.4px;padding:6px 11px;border-radius:30px}
+  .tag.dark{background:rgba(18,32,26,.72);color:#e7d5b4}
+
+  /* Thumbnail art */
+  .t-a{background:var(--paper)}
+  .t-a .bar{position:absolute;top:0;left:0;right:0;height:26px;background:#fff;border-bottom:1px solid var(--line)}
+  .t-a .blob{position:absolute;top:44px;left:20px;width:46%;height:118px;border-radius:14px;background:linear-gradient(145deg,var(--green),#17352a)}
+  .t-a .lines{position:absolute;top:48px;right:20px;width:40%}
+  .t-a .lines i{display:block;height:9px;border-radius:5px;background:#dfe4da;margin-bottom:9px}
+  .t-a .lines i:nth-child(1){width:80%;background:#b9c9bd}
+  .t-a .lines i:nth-child(2){width:100%}
+  .t-a .lines i:nth-child(3){width:60%}
+  .t-a .chip{position:absolute;right:20px;bottom:18px;width:40%;height:30px;border-radius:7px;background:#fff;border:1px solid var(--line);box-shadow:0 8px 18px rgba(0,0,0,.06)}
+
+  .t-b{background:#12201a}
+  .t-b .photo{position:absolute;inset:0;background:linear-gradient(120deg,#2c5443,#0d1c16),radial-gradient(circle at 70% 30%,rgba(197,150,84,.3),transparent 45%);opacity:1}
+  .t-b .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,15,.2),rgba(10,20,15,.85))}
+  .t-b .serif{position:absolute;left:22px;bottom:22px;right:22px;color:#fff;font-family:'Playfair Display',serif;font-size:30px;line-height:1.05;font-style:italic;z-index:2}
+  .t-b .serif small{display:block;font-family:'DM Sans',sans-serif;font-style:normal;font-size:9px;letter-spacing:2px;color:var(--gold);margin-bottom:8px}
+  .t-b .panel{position:absolute;left:22px;right:22px;bottom:0;height:26px;background:#f3efe4;border-radius:8px 8px 0 0;z-index:2}
+
+  .t-c{background:#ecefe9}
+  .t-c .shellm{position:absolute;inset:20px;background:#fff;border-radius:10px;overflow:hidden;display:flex;box-shadow:0 10px 28px rgba(0,0,0,.12)}
+  .t-c .side{width:38%;background:linear-gradient(160deg,#2f6655,#1a3a2d);padding:12px}
+  .t-c .side i{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.35);margin-bottom:8px}
+  .t-c .side i:nth-child(1){width:70%;background:#dcc395}
+  .t-c .side i:nth-child(2){width:90%}
+  .t-c .side i:nth-child(3){width:55%}
+  .t-c .body{flex:1;padding:12px}
+  .t-c .body .pbar{height:4px;border-radius:3px;background:#e6ebe3;margin-bottom:10px;overflow:hidden}
+  .t-c .body .pbar::after{content:"";display:block;width:55%;height:100%;background:var(--green)}
+  .t-c .body i{display:block;height:9px;border-radius:5px;background:#eef1ea;margin-bottom:7px}
+  .t-c .body i:nth-child(2){width:85%}
+  .t-c .body i:nth-child(3){width:100%}
+  .t-c .body i:nth-child(4){width:70%}
+
+  .card-body{padding:22px 22px 24px;display:flex;flex-direction:column;flex:1}
+  .card-body h2{font-size:24px;margin-bottom:8px}
+  .card-body p{margin:0 0 16px;color:var(--muted);font-size:14px;flex:1}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+  .tags span{font-size:10.5px;font-weight:700;letter-spacing:.4px;color:var(--green);background:var(--green-soft);padding:5px 9px;border-radius:30px}
+  .open{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--green);color:#fff;font-size:13.5px;font-weight:700;padding:12px 18px;border-radius:11px;transition:background .18s ease}
+  .open:hover{background:var(--green-dark)}
+
+  .foot{border-top:1px solid var(--line);padding:30px 0 50px;text-align:center;color:var(--muted);font-size:13px}
+  .foot code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:12px;color:var(--green)}
+  .foot p{margin:6px 0 0}
+
+  @media(max-width:900px){.grid{grid-template-columns:1fr;max-width:520px;margin:0 auto}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;transform:none!important}}
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <span class="eyebrow">DESIGN REVIEW · STATIC MOCKUPS</span>
+      <h1>Three directions for the <em>visit booking</em> page.</h1>
+      <p>Each option is a standalone mockup with the same content and the same UX improvements — larger type, a clear hero call to action, contact fields, and a friendlier slot picker.</p>
+      <div class="notice">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+        <span><strong>Nothing in the main app was changed.</strong> These files live in <code>mockups/</code> for review only.</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="grid">
+      <a class="card" href="option-a-refined.html">
+        <div class="thumb t-a">
+          <span class="tag">OPTION A</span>
+          <div class="bar"></div>
+          <div class="blob"></div>
+          <div class="lines"><i></i><i></i><i></i></div>
+          <div class="chip"></div>
+        </div>
+        <div class="card-body">
+          <h2>Refined Current</h2>
+          <p>An evolution of the existing design. Familiar green-and-gold identity, bigger type, a stronger hero, and a cleaner form hierarchy. Lowest risk, fastest to ship.</p>
+          <div class="tags"><span>Familiar</span><span>Readable</span><span>Low risk</span></div>
+          <span class="open">Open Option A <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="card" href="option-b-editorial.html">
+        <div class="thumb t-b">
+          <span class="tag dark">OPTION B</span>
+          <div class="photo"></div>
+          <div class="serif"><small>PLAN YOUR VISIT</small>Make room for<br>curiosity.</div>
+          <div class="panel"></div>
+        </div>
+        <div class="card-body">
+          <h2>Editorial Gallery</h2>
+          <p>An immersive, image-forward direction with oversized serif type and deep green. Makes the museum feel memorable and cultural, with the form presented as an editorial panel.</p>
+          <div class="tags"><span>Immersive</span><span>Premium</span><span>Visual</span></div>
+          <span class="open">Open Option B <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="card" href="option-c-wizard.html">
+        <div class="thumb t-c">
+          <span class="tag">OPTION C</span>
+          <div class="shellm">
+            <div class="side"><i></i><i></i><i></i></div>
+            <div class="body"><div class="pbar"></div><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <div class="card-body">
+          <h2>Guided Wizard</h2>
+          <p>A conversion-focused, app-like flow. Three clear steps — group details, date and time, review — with live progress and a summary. Best for mobile and first-time visitors.</p>
+          <div class="tags"><span>Step-by-step</span><span>Mobile-first</span><span>Conversion</span></div>
+          <span class="open">Open Option C <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>Mockups are self-contained HTML files. Open them directly or via <code>http://localhost/SIA Project/mockups/</code>.</p>
+      <p>Option A: <code>option-a-refined.html</code> · Option B: <code>option-b-editorial.html</code> · Option C: <code>option-c-wizard.html</code></p>
+    </div>
+  </footer>
+</body>
+</html>

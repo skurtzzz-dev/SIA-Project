@@ -98,6 +98,7 @@ museum-booking-system/
 4. Cancelling a booking releases its time slot. A cancelled booking can be moved back to Rescheduled only if the slot is still free.
 5. Done bookings remain in reports (and count toward the organizer's pax history) but do not block a slot.
 6. The admin booking table can be sorted by pax and shows each organizer's total pax from prior Done visits, matched by contact email.
+7. The **Visitor sources** section ranks every school/organization by the visitors and buses it has brought in, and highlights the **top tour operator** (the organizer/contact person) along with a leaderboard. Both use bookings marked **Done**, so totals reflect completed museum visits.
 
 ## Important configuration notes
 

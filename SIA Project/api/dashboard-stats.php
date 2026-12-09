@@ -46,6 +46,44 @@ foreach ($todayBookings as &$booking) {
 }
 unset($booking);
 
+// Visitors and buses actually brought in, grouped by school/organization.
+$orgStmt = $pdo->query("SELECT organization_name, COUNT(*) AS visits,
+        COALESCE(SUM(visitor_count), 0) AS visitors,
+        COALESCE(SUM(bus_count), 0) AS buses
+    FROM bookings
+    WHERE status = 'Done'
+    GROUP BY organization_name
+    ORDER BY visitors DESC, buses DESC, organization_name ASC");
+$organizations = [];
+foreach ($orgStmt->fetchAll() as $row) {
+    $organizations[] = [
+        'name' => $row['organization_name'],
+        'visits' => (int)$row['visits'],
+        'visitors' => (int)$row['visitors'],
+        'buses' => (int)$row['buses'],
+    ];
+}
+$organizationTotal = count($organizations);
+
+// Top tour operators, using the organizer / contact person who brings the group.
+$operatorStmt = $pdo->query("SELECT organizer_name, COUNT(*) AS visits,
+        COALESCE(SUM(visitor_count), 0) AS visitors,
+        COALESCE(SUM(bus_count), 0) AS buses
+    FROM bookings
+    WHERE status = 'Done'
+    GROUP BY organizer_name
+    ORDER BY visitors DESC, buses DESC, organizer_name ASC
+    LIMIT 10");
+$tourOperators = [];
+foreach ($operatorStmt->fetchAll() as $row) {
+    $tourOperators[] = [
+        'name' => $row['organizer_name'],
+        'visits' => (int)$row['visits'],
+        'visitors' => (int)$row['visitors'],
+        'buses' => (int)$row['buses'],
+    ];
+}
+
 json_response([
     'success' => true,
     'date_label' => date('l, F j, Y'),
@@ -53,4 +91,7 @@ json_response([
     'statuses' => $counts,
     'weekly' => $weekly,
     'today_schedule' => $todayBookings,
+    'organizations' => $organizations,
+    'organization_total' => $organizationTotal,
+    'tour_operators' => $tourOperators,
 ]);
