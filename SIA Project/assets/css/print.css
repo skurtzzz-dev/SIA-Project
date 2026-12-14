@@ -1,0 +1,384 @@
+/* Print / Save as PDF report for the staff dashboard.
+   Loaded with media="print" from admin/index.php. */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  body.admin-page {
+    min-height: 0;
+    color: #1c2420;
+    font-size: 10pt;
+  }
+
+  /* Hide screen-only navigation and controls */
+  .admin-sidebar,
+  .admin-topbar,
+  .filter-bar,
+  .row-actions,
+  .status-select,
+  .admin-alert,
+  .modal-backdrop,
+  .no-print,
+  .avatar {
+    display: none !important;
+  }
+
+  .admin-main {
+    margin: 0 !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Report masthead */
+  .print-report-header {
+    display: flex !important;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid #2f6655;
+  }
+
+  .print-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .print-mark {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    background: #2f6655;
+    color: #fff;
+    border-radius: 8px;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 17pt;
+    font-weight: 700;
+  }
+
+  .print-brand strong {
+    display: block;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 15pt;
+    line-height: 1.1;
+  }
+
+  .print-brand small {
+    display: block;
+    margin-top: 3px;
+    color: #4c5b53;
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+  }
+
+  .print-meta {
+    display: flex;
+    gap: 20px;
+    text-align: right;
+  }
+
+  .print-meta span {
+    display: block;
+    color: #6e7a73;
+    font-size: 6.5pt;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+  }
+
+  .print-meta strong {
+    display: block;
+    margin-top: 2px;
+    color: #202b2a;
+    font-size: 8.5pt;
+    white-space: nowrap;
+  }
+
+  /* Sections */
+  .admin-section {
+    margin-bottom: 16px;
+  }
+
+  .section-title-row {
+    margin-bottom: 8px;
+    break-after: avoid;
+  }
+
+  .section-title-row h2 {
+    font-size: 13pt;
+  }
+
+  .section-title-row p {
+    font-size: 8pt;
+  }
+
+  .panel-tag {
+    padding: 2px 5px;
+    border: 1px solid #d8ddd6;
+    background: #fff;
+    font-size: 6pt;
+  }
+
+  /* Stat cards */
+  .stat-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 6px;
+  }
+
+  .stat-card,
+  .panel {
+    border: 1px solid #d8ddd6 !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  .stat-card {
+    padding: 8px 10px;
+  }
+
+  .stat-card>strong {
+    margin-top: 4px;
+    font-size: 18pt;
+  }
+
+  .stat-card>small {
+    font-size: 7pt;
+  }
+
+  .stat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 9pt;
+  }
+
+  /* Analytics */
+  .analytics-grid {
+    grid-template-columns: 1.6fr 1fr !important;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .panel {
+    padding: 10px;
+  }
+
+  .panel-heading h3 {
+    font-size: 10pt;
+  }
+
+  .panel-heading p {
+    font-size: 7pt;
+  }
+
+  .weekly-chart {
+    height: 105px;
+    padding-top: 8px;
+    break-inside: avoid;
+  }
+
+  .chart-track {
+    height: 64px;
+    width: 14px;
+  }
+
+  .chart-value,
+  .chart-column>span {
+    font-size: 6.5pt;
+  }
+
+  .status-list {
+    gap: 5px;
+    margin-top: 8px;
+  }
+
+  .status-line {
+    font-size: 8pt;
+  }
+
+  .status-line strong {
+    font-size: 9pt;
+  }
+
+  .status-total {
+    margin-top: 6px;
+    padding-top: 6px;
+    font-size: 7pt;
+  }
+
+  .status-total strong {
+    font-size: 10pt;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow: visible !important;
+  }
+
+  .data-table {
+    width: 100%;
+    table-layout: fixed;
+    white-space: normal;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  .data-table th {
+    padding: 4px 5px;
+    border-bottom: 1px solid #d8ddd6;
+    background: #f4f6f1 !important;
+    color: #44534a;
+    font-size: 6.5pt;
+  }
+
+  .data-table td {
+    padding: 4px 5px;
+    border-bottom: 1px solid #e3e6e0;
+    color: #33423a;
+    font-size: 7pt;
+    word-break: break-word;
+  }
+
+  .data-table tbody tr.row-done {
+    opacity: 1;
+  }
+
+  .data-table tbody tr:hover {
+    background: transparent;
+  }
+
+  .table-sub {
+    margin-top: 1px;
+    font-size: 6.5pt;
+  }
+
+  .time-primary,
+  .reference-text {
+    font-size: 7pt;
+  }
+
+  .status-pill {
+    padding: 2px 5px;
+    border: 1px solid currentColor;
+    font-size: 6.5pt;
+  }
+
+  .actions-col {
+    display: none !important;
+  }
+
+  .table-footer {
+    padding: 5px 6px;
+    font-size: 7pt;
+  }
+
+  .booking-table th:nth-child(1) {
+    width: 10%;
+  }
+
+  .booking-table th:nth-child(2) {
+    width: 12%;
+  }
+
+  .booking-table th:nth-child(3) {
+    width: 12%;
+  }
+
+  .booking-table th:nth-child(4) {
+    width: 16%;
+  }
+
+  .booking-table th:nth-child(5) {
+    width: 18%;
+  }
+
+  .booking-table th:nth-child(6) {
+    width: 8%;
+  }
+
+  .booking-table th:nth-child(7) {
+    width: 7%;
+  }
+
+  .booking-table th:nth-child(8) {
+    width: 11%;
+  }
+
+  /* Visitor sources */
+  .sources-grid {
+    grid-template-columns: 1fr !important;
+    gap: 6px;
+  }
+
+  .operator-crown {
+    font-size: 10pt;
+  }
+
+  .operator-name {
+    font-size: 12pt;
+  }
+
+  .operator-metrics strong {
+    font-size: 12pt;
+  }
+
+  .operator-metrics small,
+  .operator-row-main small {
+    font-size: 6.5pt;
+  }
+
+  .operator-row-main strong {
+    font-size: 8pt;
+  }
+
+  .operator-total {
+    font-size: 9pt;
+  }
+
+  .rank-badge {
+    width: 15px;
+    height: 15px;
+    font-size: 7pt;
+  }
+
+  .metric-strong {
+    font-size: 8pt;
+  }
+
+  /* Footer */
+  .admin-footer {
+    display: block !important;
+    margin-top: 12px;
+    padding-top: 6px;
+    border-top: 1px solid #d8ddd6;
+    color: #65716a;
+    font-size: 7pt;
+    text-align: center;
+  }
+}
