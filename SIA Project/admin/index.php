@@ -43,7 +43,7 @@ $asset_version = static function (string $path): string {
         <div><span>PREPARED BY</span><strong><?= e($_SESSION['admin_username'] ?? 'Admin') ?></strong></div>
       </div>
     </div>
-    <header class="admin-topbar"><div><span class="eyebrow">MUSEUM OPERATIONS</span><h1>Dashboard overview</h1></div><div class="topbar-right"><button class="button button-outline button-sm no-print" id="export-csv" type="button">↓ Export CSV</button><button class="button button-primary button-sm no-print" id="print-dashboard" type="button">⎙ Print / PDF</button><span class="today-chip" id="current-date">Loading date…</span><span class="avatar avatar-small">A</span></div></header>
+    <header class="admin-topbar"><div><span class="eyebrow">MUSEUM OPERATIONS</span><h1>Dashboard overview</h1></div><div class="topbar-right"><button class="button button-primary button-sm no-print" id="print-dashboard" type="button">⎙ Print / PDF</button><span class="today-chip" id="current-date">Loading date…</span><span class="avatar avatar-small">A</span></div></header>
     <div id="admin-alert" class="admin-alert" role="status" aria-live="polite" title="Click to dismiss"></div>
     <noscript><div class="admin-alert visible alert-error">JavaScript is disabled. Enable it to load dashboard data.</div></noscript>
 

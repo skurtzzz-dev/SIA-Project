@@ -1,4 +1,4 @@
-/* Standalone Export CSV / Print-PDF actions for the staff dashboard.
+/* Standalone Export bookings / Print-PDF actions for the staff dashboard.
    Registered with event delegation so they keep working even if another
    dashboard script fails to load. Loaded before admin.js. */
 (() => {
@@ -27,13 +27,20 @@
   }
   showToast.timer = 0;
 
+  const statusLabel = (status) => ({ Done: 'Confirmed' }[status] || status || '');
+
+  /* Excel treats cells that start with =, +, - or @ as formulas. Prefix
+     user-supplied text with an apostrophe so a crafted organization name
+     cannot run a formula when the file is opened. */
+  const formulaLike = /^[=+\-@\t\r]/;
   const csvCell = (value) => {
-    const text = String(value ?? '').replace(/\s+/g, ' ').trim();
+    let text = String(value ?? '').replace(/\s+/g, ' ').trim();
+    if (formulaLike.test(text)) text = `'${text}`;
     return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
   };
 
-  function downloadCsv(filename, rows) {
-    if (!rows || rows.length < 2) {
+  function downloadCsv(filename, rows, successMessage = 'CSV exported.') {
+    if (!rows || rows.length < 1) {
       showToast('There is no data to export yet.', true);
       return false;
     }
@@ -50,7 +57,7 @@
       URL.revokeObjectURL(url);
       link.remove();
     }, 1500);
-    showToast('CSV exported.');
+    showToast(successMessage);
     return true;
   }
 
@@ -77,29 +84,10 @@
     return data;
   }
 
-  const cachedDashboard = () => (window.MuseumDashboardData && window.MuseumDashboardData.dashboard) || null;
   const cachedBookings = () => {
     const rows = window.MuseumDashboardData && window.MuseumDashboardData.bookings;
     return Array.isArray(rows) ? rows : null;
   };
-
-  function dashboardRows(data) {
-    const visitors = data.visitors || {};
-    const statuses = data.statuses || {};
-    const rows = [['Section', 'Name', 'Visits', 'Visitors', 'Buses', 'Status']];
-    rows.push(['Summary', 'Visitors today', '', visitors.daily ?? 0, '', '']);
-    rows.push(['Summary', 'Visitors this week', '', visitors.weekly ?? 0, '', '']);
-    rows.push(['Summary', 'Visitors this month', '', visitors.monthly ?? 0, '', '']);
-    rows.push(['Summary', 'Pending bookings', statuses.Pending ?? 0, '', '', '']);
-    rows.push(['Summary', 'Confirmed (Done)', statuses.Done ?? 0, '', '', '']);
-    rows.push(['Summary', 'Rescheduled', statuses.Rescheduled ?? 0, '', '', '']);
-    rows.push(['Summary', 'Cancelled', statuses.Cancelled ?? 0, '', '', '']);
-    (data.weekly || []).forEach((day) => rows.push(['Weekly activity', day.label, '', day.visitors, '', '']));
-    (data.organizations || []).forEach((o) => rows.push(['School/Organization', o.name, o.visits, o.visitors, o.buses, '']));
-    (data.tour_operators || []).forEach((o) => rows.push(['Tour operator', o.name, o.visits, o.visitors, o.buses, '']));
-    (data.today_schedule || []).forEach((b) => rows.push(['Today schedule', `${b.time_label} · ${b.organization_name}`, '', b.visitor_count, b.bus_count, b.status]));
-    return rows;
-  }
 
   const bookingHeader = [
     'Reference', 'Visit Date', 'Visit Time', 'Booked Date', 'Booked Time',
@@ -109,9 +97,19 @@
 
   function bookingRows(bookings) {
     return [bookingHeader, ...bookings.map((b) => [
-      b.reference_no, b.visit_date_label, b.time_label, b.booked_date_label, b.booked_time_label,
-      b.organization_name, b.category, b.organizer_name, b.contact_number, b.contact_email,
-      b.visitor_count, b.bus_count, b.status
+      b.reference_no,
+      b.visit_date || b.visit_date_label,
+      b.time_label,
+      (b.created_at ? String(b.created_at).slice(0, 10) : b.booked_date_label),
+      b.booked_time_label,
+      b.organization_name,
+      b.category,
+      b.organizer_name,
+      b.contact_number,
+      b.contact_email,
+      b.visitor_count,
+      b.bus_count,
+      statusLabel(b.status)
     ])];
   }
 
@@ -126,10 +124,28 @@
       .map((row) => {
         const cells = row.querySelectorAll('td');
         if (cells.length < 8) return null;
+        const read = (cell) => ({
+          main: text(cell ? cell.querySelector('strong') : null),
+          smalls: Array.from(cell ? cell.querySelectorAll('small') : []).map((small) => text(small)),
+        });
+        const visit = read(cells[1]);
+        const booked = read(cells[2]);
+        const organization = read(cells[3]);
+        const organizer = read(cells[4]);
         return [
-          text(cells[0]), text(cells[1]), '', text(cells[2]), '',
-          text(cells[3]), '', text(cells[4]), '', '',
-          text(cells[5]), text(cells[6]), text(cells[7])
+          text(cells[0]),
+          visit.main,
+          visit.smalls[0] || '',
+          booked.main,
+          booked.smalls[0] || '',
+          organization.main,
+          organization.smalls[0] || '',
+          organizer.main,
+          organizer.smalls[0] || '',
+          organizer.smalls[1] || '',
+          text(cells[5]),
+          text(cells[6]),
+          text(cells[7])
         ];
       })
       .filter(Boolean);
@@ -149,42 +165,35 @@
     return query ? `?${query}` : '';
   }
 
-  async function exportDashboard() {
-    let data = cachedDashboard();
-    try {
-      data = await fetchJson('../api/dashboard-stats.php');
-    } catch (error) {
-      if (!data) {
-        showToast(error.message, true);
-        return;
-      }
-      showToast('Server unavailable — exporting the dashboard data already on screen.', true);
-    }
-    downloadCsv(`museum-dashboard-${todayString()}.csv`, dashboardRows(data));
-  }
-
   async function exportBookings() {
     const cached = cachedBookings() || [];
     let bookings = cached;
+    let usedCache = false;
     try {
       const data = await fetchJson(`../api/admin-bookings.php${currentBookingQuery()}`);
       bookings = data.bookings || [];
     } catch (error) {
       if (cached.length) {
-        showToast('Server unavailable — exporting the bookings already loaded.', true);
+        usedCache = true;
       } else {
         const screenRows = bookingsFromScreen();
         if (!screenRows.length) {
           showToast(error.message, true);
           return;
         }
-        if (downloadCsv(`museum-bookings-${todayString()}.csv`, [bookingHeader, ...screenRows])) {
-          showToast('Exported the bookings currently on screen.');
+        if (downloadCsv(`museum-bookings-${todayString()}.csv`, [bookingHeader, ...screenRows], 'Exported the bookings currently on screen.')) {
+          return;
         }
         return;
       }
     }
-    downloadCsv(`museum-bookings-${todayString()}.csv`, bookingRows(bookings));
+    const noun = bookings.length === 1 ? 'booking' : 'bookings';
+    const message = usedCache
+      ? `Exported ${bookings.length} ${noun} already loaded.`
+      : bookings.length
+        ? `Exported ${bookings.length} ${noun}.`
+        : 'No bookings match the current filters. Exported an empty table.';
+    downloadCsv(`museum-bookings-${todayString()}.csv`, bookingRows(bookings), message);
   }
 
   function printDashboard() {
@@ -206,7 +215,7 @@
   }
 
   document.addEventListener('click', async (event) => {
-    const button = event.target && event.target.closest ? event.target.closest('#export-csv, #export-bookings-csv, #print-dashboard') : null;
+    const button = event.target && event.target.closest ? event.target.closest('#export-bookings-csv, #print-dashboard') : null;
     if (!button || button.disabled) return;
     event.preventDefault();
     if (button.id === 'print-dashboard') {
@@ -216,11 +225,7 @@
     button.disabled = true;
     button.classList.add('is-busy');
     try {
-      if (button.id === 'export-bookings-csv') {
-        await exportBookings();
-      } else {
-        await exportDashboard();
-      }
+      await exportBookings();
     } finally {
       button.disabled = false;
       button.classList.remove('is-busy');
